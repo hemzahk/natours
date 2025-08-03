@@ -1,0 +1,52 @@
+/* eslint-disable */
+import '@babel/polyfill';
+import { login, logout } from './login';
+import { updateSettings } from './updateSettings';
+
+// DOM elements :
+const loginForm = document.querySelector('.form--login');
+const userForm = document.querySelector('.form-user-data');
+const userPasswordForm = document.querySelector('.form-user-settings');
+const logoutBtn = document.querySelector('.nav__el--logout');
+
+if (loginForm) {
+  loginForm.addEventListener('submit', (e) => {
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    e.preventDefault();
+    login(email, password);
+  });
+}
+
+if (userForm) {
+  userForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const form = new FormData();
+    form.append('name', document.getElementById('name').value);
+    form.append('email', document.getElementById('email').value);
+    form.append('photo', document.getElementById('photo').files[0]);
+
+    updateSettings(form, 'data');
+  });
+}
+
+if (userPasswordForm) {
+  userPasswordForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const passwordCurrent = document.getElementById('password-current').value;
+    const password = document.getElementById('password').value;
+    const passwordConfirm = document.getElementById('password-confirm').value;
+    await updateSettings(
+      { passwordCurrent, password, passwordConfirm },
+      'password',
+    );
+
+    document.getElementById('password-current').value = '';
+    document.getElementById('password').value = '';
+    document.getElementById('password-confirm').value = '';
+  });
+}
+
+if (logoutBtn) {
+  logoutBtn.addEventListener('click', logout);
+}
